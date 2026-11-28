@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cube Trainer · OLL & PLL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#12151C; --mute:#6B7280; --line:#E3E7EE;
+  --new:#CDD3DE; --hard:#E5383B; --easy:#22A861; --blue:#2F6BFF;
+  --shadow:0 1px 2px rgba(18,21,28,.04),0 8px 24px -12px rgba(18,21,28,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0D0F14; --surface:#161922; --ink:#EEF1F6; --mute:#8A93A5; --line:#232836; --new:#3A4254; --shadow:none}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;
+  padding:env(safe-area-inset-top,0) 16px calc(env(safe-area-inset-bottom,0) + 48px)}
+main{max-width:720px;margin:0 auto}
+header{padding:28px 0 8px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+
+.note{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin:20px 0 16px;position:sticky;top:8px;z-index:5;box-shadow:var(--shadow)}
+.tab{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;padding:10px 8px;border-radius:10px;cursor:pointer;transition:background .2s,color .2s}
+.tab small{font-weight:400;opacity:.8;margin-left:4px}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tab:focus-visible,.btn:focus-visible,.sticker:focus-visible,summary:focus-visible,.ren:focus-visible,.play:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+.stats{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.big{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.big span{font-size:16px;color:var(--mute);font-weight:600}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:16px}
+.sticker{aspect-ratio:1;border:0;border-radius:9px;background:var(--new);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer;transition:background .25s,transform .15s}
+.sticker:active{transform:scale(.94)}
+.sticker.hard{background:var(--hard)} .sticker.easy{background:var(--easy)}
+.sticker.new{color:var(--mute)}
+
+h2{font-size:13px;font-weight:600;color:var(--mute);margin:28px 2px 10px;display:flex;align-items:center;gap:8px}
+h2 b{color:var(--ink);font-weight:800;font-size:15px}
+.list{display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border-left:4px solid var(--new);scroll-margin-top:84px}
+.card.hard{border-left-color:var(--hard)} .card.easy{border-left-color:var(--easy)}
+.video{position:relative;aspect-ratio:16/9;background:#000 center/cover no-repeat}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(0,0,0,.22);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.play:hover{background:rgba(0,0,0,.1)}
+.play span{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.play svg{width:24px;height:24px;margin-left:3px;fill:#12151C}
+.row{display:flex;align-items:center;gap:10px;padding:12px 14px 14px;flex-wrap:wrap}
+.name{flex:1;min-width:120px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.ren{text-decoration:none;border:0;background:none;color:var(--mute);cursor:pointer;font:inherit;font-size:13px;padding:4px 6px;border-radius:6px}
+.seg{display:flex;gap:6px}
+.btn{border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:9px 14px;border-radius:11px;cursor:pointer;transition:all .15s;min-height:40px}
+.btn.h[aria-pressed=true]{background:var(--hard);border-color:var(--hard);color:#fff}
+.btn.e[aria-pressed=true]{background:var(--easy);border-color:var(--easy);color:#fff}
+
+details{margin-top:28px}
+summary{cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--mute);padding:6px 2px;display:flex;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+details[open] summary::before{transform:rotate(45deg)}
+summary b{color:var(--ink);font-size:15px;font-weight:800}
+details .list{margin-top:10px}
+details .card{opacity:.85}
+
+.empty{text-align:center;color:var(--mute);padding:28px 12px;border:1.5px dashed var(--line);border-radius:18px}
+.foot{margin-top:36px;text-align:center}
+.reset{border:0;background:none;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Cube Trainer</h1>
+    <p class="sub">Hard case-gulo upore. Easy mark korle niche chole jabe.</p>
+  </header>
+
+  <p class="note" id="fileNote" hidden>File hisebe khulso, tai YouTube embed block kore (Error 153). Play dile video YouTube-e khulbe. In-page play chai le Netlify Drop / GitHub Pages-e host koro.</p>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+
+  <section class="panel" aria-live="polite">
+    <div class="stats">
+      <div class="big" id="pct"></div>
+      <div class="legend">
+        <span><i style="background:var(--hard)"></i><span id="nHard"></span> hard</span>
+        <span><i style="background:var(--new)"></i><span id="nNew"></span> new</span>
+        <span><i style="background:var(--easy)"></i><span id="nEasy"></span> easy</span>
+      </div>
+    </div>
+    <div class="stickers" id="stickers"></div>
+  </section>
+
+  <h2><b>Focus</b><span id="focusCount"></span></h2>
+  <div class="list" id="focus"></div>
+
+  <details id="doneWrap">
+    <summary><b>Known</b><span id="doneCount"></span></summary>
+    <div class="list" id="done"></div>
+  </details>
+
+  <div class="foot"><button class="reset" id="reset">Ei tab-er progress reset</button></div>
+</main>
+
+<script>
+const DATA = {
+  OLL: ["5FDBAoUgEJU","EI6BZvuZ_i8","juY2gfnjNKk","w70buQCPQnE","mBuT7kmx9Ls","Ok4LrCSQlsM","hanRdLFHu-8","qJbZXI919aI","uVkW8oljqQc","STgEr1UG-sE"],
+  PLL: ["BsGUgc1spzw","qdVT5Mv30qk","EXv7flePu4Y","9uRw7bE_0YU","RmUxhoz11RU","vPqpRvDN6jE"]
+};
+const DEFAULT_NAMES = {
+  "5FDBAoUgEJU":"OLL 1.1 – Line","EI6BZvuZ_i8":"OLL 1.2 – L","juY2gfnjNKk":"OLL 1.3 – Dot",
+  "w70buQCPQnE":"OLL 2.1 – Fish","mBuT7kmx9Ls":"OLL 2.2 – Fish Reverse","Ok4LrCSQlsM":"OLL 2.3 – Opposite Headlights",
+  "hanRdLFHu-8":"OLL 2.4 – Front and Outer Headlights","qJbZXI919aI":"OLL 2.5 – Single Outer Headlight",
+  "uVkW8oljqQc":"OLL 2.6 – Corners","STgEr1UG-sE":"OLL 2.7 – Single Front Headlight",
+  "BsGUgc1spzw":"PLL 1.1 – No Headlights","qdVT5Mv30qk":"PLL 1.2 – One Headlight","EXv7flePu4Y":"PLL 2.1 – Right goes to Left",
+  "9uRw7bE_0YU":"PLL 2.2 – Right goes to Front","RmUxhoz11RU":"PLL 2.3 – Swap","vPqpRvDN6jE":"PLL 2.4 – Side by Side Swap"
+};
+const IS_FILE = location.protocol === "file:";
+const KEY = "cube-trainer-v1";
+let S = { tab: "OLL", st: {}, names: {}, doneOpen: false };
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stOf = id => S.st[id] || "new";
+const nameOf = (tab, i, id) => S.names[id] || DEFAULT_NAMES[id] || `${tab} ${i + 1}`;
+
+function card(tab, i, id) {
+  const st = stOf(id);
+  return `<article class="card ${st}" id="c-${id}" data-id="${id}">
+    <div class="video" style="background-image:url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)">
+      <button class="play" data-act="play" aria-label="Play ${esc(nameOf(tab, i, id))}"><span><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></button>
+    </div>
+    <div class="row">
+      <div class="name">${esc(nameOf(tab, i, id))}</div>
+      <button class="ren" data-act="ren">Rename</button>
+      <a class="ren" href="https://youtu.be/${id}" target="_blank" rel="noopener">YouTube</a>
+      <div class="seg">
+        <button class="btn h" data-act="hard" aria-pressed="${st === "hard"}">Hard</button>
+        <button class="btn e" data-act="easy" aria-pressed="${st === "easy"}">Easy</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+function render() {
+  const tab = S.tab, ids = DATA[tab];
+  $("tabs").innerHTML = Object.keys(DATA).map(t => {
+    const d = DATA[t].filter(id => stOf(id) === "easy").length;
+    return `<button class="tab" role="tab" data-tab="${t}" aria-selected="${t === tab}">${t}<small>${d}/${DATA[t].length}</small></button>`;
+  }).join("");
+
+  const items = ids.map((id, i) => ({ id, i, st: stOf(id) }));
+  const hard = items.filter(x => x.st === "hard"), nw = items.filter(x => x.st === "new"), easy = items.filter(x => x.st === "easy");
+  const focus = [...hard, ...nw];
+
+  $("pct").innerHTML = `${Math.round(easy.length / ids.length * 100)}% <span>${easy.length} of ${ids.length} easy</span>`;
+  $("nHard").textContent = hard.length; $("nNew").textContent = nw.length; $("nEasy").textContent = easy.length;
+  $("stickers").innerHTML = items.map(x => `<button class="sticker ${x.st}" data-jump="${x.id}" aria-label="${esc(nameOf(tab, x.i, x.id))}: ${x.st}">${x.i + 1}</button>`).join("");
+
+  $("focusCount").textContent = focus.length ? `· ${focus.length} baki` : "";
+  $("focus").innerHTML = focus.length ? focus.map(x => card(tab, x.i, x.id)).join("")
+    : `<div class="empty">Shob easy! Ekhon speed practice kor. 🎉</div>`;
+
+  $("doneCount").textContent = easy.length ? `· ${easy.length}` : "";
+  $("done").innerHTML = easy.map(x => card(tab, x.i, x.id)).join("");
+  $("doneWrap").style.display = easy.length ? "" : "none";
+  $("doneWrap").open = !!S.doneOpen;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab],[data-jump],[data-act]");
+  if (!t) return;
+  if (t.dataset.tab) { S.tab = t.dataset.tab; save(); render(); return; }
+  if (t.dataset.jump) {
+    const el = $("c-" + t.dataset.jump);
+    if (el) { if (el.closest("details")) $("doneWrap").open = true; el.scrollIntoView({ block: "start" }); }
+    return;
+  }
+  const c = t.closest(".card"); if (!c) return;
+  const id = c.dataset.id, act = t.dataset.act;
+  if (act === "play") {
+    if (IS_FILE) { window.open("https://youtu.be/" + id, "_blank", "noopener"); return; }
+    const v = c.querySelector(".video");
+    v.style.backgroundImage = "none";
+    v.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1" referrerpolicy="strict-origin-when-cross-origin" title="Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+  } else if (act === "hard" || act === "easy") {
+    if (S.st[id] === act) delete S.st[id]; else S.st[id] = act;
+    save(); render();
+  } else if (act === "ren") {
+    const i = DATA[S.tab].indexOf(id);
+    const v = prompt("Case-er naam (e.g. OLL 21 – H):", nameOf(S.tab, i, id));
+    if (v !== null) { v.trim() ? S.names[id] = v.trim() : delete S.names[id]; save(); render(); }
+  }
+});
+$("doneWrap").addEventListener("toggle", () => { S.doneOpen = $("doneWrap").open; save(); });
+$("reset").addEventListener("click", () => {
+  if (!confirm(`${S.tab} tab-er shob progress reset korbe?`)) return;
+  DATA[S.tab].forEach(id => delete S.st[id]); save(); render();
+});
+if (IS_FILE) $("fileNote").hidden = false;
+render();
+</script>
+</body>
+</html>
